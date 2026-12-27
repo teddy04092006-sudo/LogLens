@@ -118,3 +118,17 @@ def format_report(report: LogReport) -> str:
         f"Top Endpoints  : {report.top_endpoints}",
     ]
     return "\n".join(lines)
+
+
+def format_markdown(report: LogReport) -> str:
+    """Render a Markdown table summary suitable for GitHub issues or PRs."""
+    rows = [
+        "| Metric | Value |",
+        "| --- | --- |",
+        f"| Total Requests | {report.total_requests} |",
+        f"| Error Requests | {report.error_requests} ({report.error_rate_pct}%) |",
+        f"| Avg Latency | {report.avg_latency_ms} ms |",
+        f"| P95 Latency | {report.p95_latency_ms} ms |",
+        f"| P99 Latency | {report.p99_latency_ms} ms |",
+    ]
+    return "\n".join(rows)
