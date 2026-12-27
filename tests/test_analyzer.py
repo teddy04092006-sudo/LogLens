@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 
-from loglens import analyze_lines, format_markdown, parse_log_line, percentile
+from loglens import analyze_lines, format_csv, format_markdown, parse_log_line, percentile
 
 
 class TestLogLens(unittest.TestCase):
@@ -61,6 +61,16 @@ class TestLogLens(unittest.TestCase):
             warn_plus = analyze_lines(fh, min_status=400)
         self.assertEqual(warn_plus.total_requests, 2)
         self.assertEqual(warn_plus.status_counts, {"4xx": 1, "5xx": 1})
+
+    def test_format_csv_output(self) -> None:
+        sample = Path(__file__).resolve().parent.parent / "samples" / "app.log"
+        with sample.open("r", encoding="utf-8") as fh:
+            report = analyze_lines(fh)
+        csv_out = format_csv(report)
+        lines = csv_out.splitlines()
+        self.assertEqual(len(lines), 2)
+        self.assertTrue(lines[0].startswith("total_requests,error_requests"))
+        self.assertTrue(lines[1].startswith("5,1,20.0,"))
 
 
 if __name__ == "__main__":

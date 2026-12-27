@@ -132,3 +132,16 @@ def format_markdown(report: LogReport) -> str:
         f"| P99 Latency | {report.p99_latency_ms} ms |",
     ]
     return "\n".join(rows)
+
+
+def format_csv(report: LogReport) -> str:
+    """Render summary metrics as CSV for spreadsheet import."""
+    return "\n".join(
+        [
+            "total_requests,error_requests,error_rate_pct,avg_latency_ms,p95_latency_ms,p99_latency_ms",
+            (
+                f"{report.total_requests},{report.error_requests},{report.error_rate_pct},"
+                f"{report.avg_latency_ms},{report.p95_latency_ms},{report.p99_latency_ms}"
+            ),
+        ]
+    )

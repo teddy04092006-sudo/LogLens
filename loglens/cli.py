@@ -6,7 +6,7 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Optional, Sequence
 
-from .analyzer import analyze_lines, format_markdown, format_report
+from .analyzer import analyze_lines, format_csv, format_markdown, format_report
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
@@ -18,7 +18,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--top", type=int, default=5, help="Number of top endpoints to show")
     parser.add_argument(
         "--format",
-        choices=["text", "markdown", "json"],
+        choices=["text", "markdown", "csv", "json"],
         default="text",
         help="Report output format",
     )
@@ -34,6 +34,8 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         print(json.dumps(asdict(report), indent=2))
     elif args.format == "markdown":
         print(format_markdown(report))
+    elif args.format == "csv":
+        print(format_csv(report))
     else:
         print(format_report(report))
     return 0
