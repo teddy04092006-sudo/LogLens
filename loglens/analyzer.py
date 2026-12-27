@@ -61,16 +61,26 @@ def percentile(values: List[float], pct: float) -> float:
     return round(ordered[rank - 1], 2)
 
 
-def analyze_lines(lines: Iterable[str], top_n: int = 5) -> LogReport:
+def analyze_lines(
+    lines: Iterable[str],
+    top_n: int = 5,
+    level: Optional[str] = None,
+    min_status: Optional[int] = None,
+) -> LogReport:
     """Aggregate request counts, error rate, and latency percentiles from log lines."""
     latencies: List[float] = []
     status_counts: Counter[str] = Counter()
     endpoints: Counter[str] = Counter()
     errors = 0
+    target_level = level.upper() if level else None
 
     for line in lines:
         entry = parse_log_line(line)
         if entry is None:
+            continue
+        if target_level and entry.level != target_level:
+            continue
+        if min_status is not None and entry.status < min_status:
             continue
         latencies.append(entry.latency_ms)
         status_bucket = f"{entry.status // 100}xx"
