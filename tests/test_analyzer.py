@@ -50,6 +50,17 @@ class TestLogLens(unittest.TestCase):
         self.assertIn("| Metric | Value |", md)
         self.assertIn("| Total Requests | 5 |", md)
         self.assertIn("| P95 Latency | 185.4 ms |", md)
+    def test_filter_by_level_and_min_status(self) -> None:
+        sample = Path(__file__).resolve().parent.parent / "samples" / "app.log"
+        with sample.open("r", encoding="utf-8") as fh:
+            err_report = analyze_lines(fh, level="error")
+        self.assertEqual(err_report.total_requests, 1)
+        self.assertEqual(err_report.error_requests, 1)
+
+        with sample.open("r", encoding="utf-8") as fh:
+            warn_plus = analyze_lines(fh, min_status=400)
+        self.assertEqual(warn_plus.total_requests, 2)
+        self.assertEqual(warn_plus.status_counts, {"4xx": 1, "5xx": 1})
 
 
 if __name__ == "__main__":

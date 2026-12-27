@@ -22,11 +22,13 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         default="text",
         help="Report output format",
     )
+    parser.add_argument("--level", type=str, default=None, help="Filter by log level (e.g. ERROR)")
+    parser.add_argument("--min-status", type=int, default=None, help="Filter by minimum HTTP status code")
     parser.add_argument("--json", action="store_true", help="Output report as JSON")
     args = parser.parse_args(argv)
 
     with args.logfile.open("r", encoding="utf-8") as fh:
-        report = analyze_lines(fh, top_n=args.top)
+        report = analyze_lines(fh, top_n=args.top, level=args.level, min_status=args.min_status)
 
     if args.json or args.format == "json":
         print(json.dumps(asdict(report), indent=2))
