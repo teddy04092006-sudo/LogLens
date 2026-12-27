@@ -1,0 +1,5 @@
+2026-12-27T08:00:01Z INFO GET /api/orders status=200 latency=14.2ms
+2026-12-27T08:00:02Z INFO POST /api/orders status=201 latency=32.5ms
+2026-12-27T08:00:03Z WARN GET /api/users/42 status=404 latency=8.1ms
+2026-12-27T08:00:04Z ERROR POST /api/payments status=502 latency=185.4ms
+{"timestamp": "2026-12-27T08:00:05Z", "level": "INFO", "method": "GET", "path": "/api/orders", "status": 200, "latency_ms": 19.0}
