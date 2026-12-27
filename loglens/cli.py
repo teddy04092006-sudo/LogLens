@@ -6,7 +6,7 @@ from dataclasses import asdict
 from pathlib import Path
 from typing import Optional, Sequence
 
-from .analyzer import analyze_lines, format_report
+from .analyzer import analyze_lines, format_markdown, format_report
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
@@ -16,14 +16,22 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     )
     parser.add_argument("logfile", type=Path, help="Path to the log file to analyze")
     parser.add_argument("--top", type=int, default=5, help="Number of top endpoints to show")
+    parser.add_argument(
+        "--format",
+        choices=["text", "markdown", "json"],
+        default="text",
+        help="Report output format",
+    )
     parser.add_argument("--json", action="store_true", help="Output report as JSON")
     args = parser.parse_args(argv)
 
     with args.logfile.open("r", encoding="utf-8") as fh:
         report = analyze_lines(fh, top_n=args.top)
 
-    if args.json:
+    if args.json or args.format == "json":
         print(json.dumps(asdict(report), indent=2))
+    elif args.format == "markdown":
+        print(format_markdown(report))
     else:
         print(format_report(report))
     return 0

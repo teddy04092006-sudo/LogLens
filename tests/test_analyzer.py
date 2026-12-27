@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 
-from loglens import analyze_lines, parse_log_line, percentile
+from loglens import analyze_lines, format_markdown, parse_log_line, percentile
 
 
 class TestLogLens(unittest.TestCase):
@@ -41,6 +41,15 @@ class TestLogLens(unittest.TestCase):
         self.assertEqual(report.p95_latency_ms, 185.4)
         self.assertEqual(report.status_counts, {"2xx": 3, "4xx": 1, "5xx": 1})
         self.assertEqual(report.top_endpoints["GET /api/orders"], 2)
+
+    def test_format_markdown_table(self) -> None:
+        sample = Path(__file__).resolve().parent.parent / "samples" / "app.log"
+        with sample.open("r", encoding="utf-8") as fh:
+            report = analyze_lines(fh)
+        md = format_markdown(report)
+        self.assertIn("| Metric | Value |", md)
+        self.assertIn("| Total Requests | 5 |", md)
+        self.assertIn("| P95 Latency | 185.4 ms |", md)
 
 
 if __name__ == "__main__":
